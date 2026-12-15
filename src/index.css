@@ -139,9 +139,12 @@ html {
 /* --- Sfondo della pagina: la foto reale del salone sotto un unico velo nero uniforme ---
    In CSS (non inline in App) per servire un file più leggero agli schermi stretti:
    su mobile la foto sta sotto un velo all'86% e quella da 1600px era peso sprecato. */
+/* Su mobile i bordi sfumano nel nero: Safari (iOS 26) non disegna gli elementi fissi sotto
+   la barra di stato e la barra in basso, le riempie di nero. Così foto e barre si fondono
+   senza stacco e lo sfondo sembra a tutto schermo. */
 .site-backdrop {
   background-image:
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.70) 0%, rgba(0, 0, 0, 0.80) 40%, rgba(0, 0, 0, 0.86) 100%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.70) 10%, rgba(0, 0, 0, 0.80) 40%, rgba(0, 0, 0, 0.86) 85%, rgba(0, 0, 0, 1) 100%),
     url("./assets/img/hero-bg-mobile.jpg");
   background-position: 50% 38%;
   background-size: cover;
