@@ -4,6 +4,10 @@ import './index.css'
 import App from './App.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 
+// Ricaricando la pagina si riparte sempre dall'inizio, non dal punto in cui si era.
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+if (!window.location.hash) window.scrollTo(0, 0)
+
 const root = document.getElementById('root')
 const app = (
   <StrictMode>

@@ -145,6 +145,12 @@ html {
     url("./assets/img/hero-bg-mobile.jpg");
   background-position: 50% 38%;
   background-size: cover;
+  /* Altezza fissa sul viewport "grande": su mobile, quando la barra dell'indirizzo si
+     nasconde scorrendo, inset-0 cambierebbe altezza e la foto (cover) si ridimensionerebbe,
+     con un effetto zoom. 100vh è il ripiego per i browser senza lvh. */
+  bottom: auto;
+  height: 100vh;
+  height: 100lvh;
 }
 @media (min-width: 768px) {
   .site-backdrop {
