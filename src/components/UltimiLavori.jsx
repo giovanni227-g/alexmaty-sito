@@ -35,15 +35,35 @@ const WorkLabel = ({ item, featured = false }) => (
   </span>
 )
 
+// Foto e copertine entrano in dissolvenza quando sono pronte, invece di comparire di colpo
+// sul fondo scuro. Controlla anche `complete`: l'immagine può finire di caricarsi prima che
+// React agganci onLoad (HTML pre-renderizzato).
+function useImgReady() {
+  const ref = useRef(null)
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    const img = ref.current
+    if (img && img.complete && img.naturalWidth > 0) setReady(true)
+  }, [])
+  return [ref, ready, () => setReady(true)]
+}
+
+const FADE = 'transition-opacity duration-500 ease-out'
+
 function VideoCell({ item, cell, featured = false }) {
+  const cellRef = useRef(null)
   const videoRef = useRef(null)
-  // Il poster si scarica appena l'attributo esiste: lo mettiamo solo quando la cella
-  // si avvicina, così non ruba banda al titolo dell'hero durante il primo caricamento.
+  // La copertina si scarica solo quando la cella si avvicina, così non ruba banda
+  // al titolo dell'hero durante il primo caricamento.
   const [near, setNear] = useState(false)
+  const [posterRef, posterReady, onPosterLoad] = useImgReady()
+  // Il video resta trasparente finché non sta davvero andando: sotto c'è la copertina,
+  // che è il suo primo fotogramma, quindi il passaggio non si vede.
+  const [playing, setPlaying] = useState(false)
 
   useEffect(() => {
-    const video = videoRef.current
-    if (!video) return
+    const el = cellRef.current
+    if (!el) return
     const nearIo = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -53,7 +73,7 @@ function VideoCell({ item, cell, featured = false }) {
       },
       { rootMargin: '600px 0px' }
     )
-    nearIo.observe(video)
+    nearIo.observe(el)
     return () => nearIo.disconnect()
   }, [])
 
@@ -73,6 +93,7 @@ function VideoCell({ item, cell, featured = false }) {
 
   return (
     <a
+      ref={cellRef}
       href={INSTAGRAM_URL}
       target="_blank"
       rel="noopener noreferrer"
@@ -80,14 +101,24 @@ function VideoCell({ item, cell, featured = false }) {
       className={`group relative overflow-hidden bg-neutral-900 block ${cell}`}
       aria-label={`${item.label} su Instagram`}
     >
+      {near && (
+        <img
+          ref={posterRef}
+          src={item.poster}
+          alt=""
+          decoding="async"
+          onLoad={onPosterLoad}
+          className={`absolute inset-0 w-full h-full object-cover ${FADE} ${posterReady ? 'opacity-100' : 'opacity-0'}`}
+        />
+      )}
       <video
         ref={videoRef}
         muted
         loop
         playsInline
         preload="none"
-        poster={near ? item.poster : undefined}
-        className="w-full h-full object-cover"
+        onPlaying={() => setPlaying(true)}
+        className={`absolute inset-0 w-full h-full object-cover ${FADE} ${playing ? 'opacity-100' : 'opacity-0'}`}
       >
         <source src={item.src} type="video/mp4" />
       </video>
@@ -98,6 +129,7 @@ function VideoCell({ item, cell, featured = false }) {
 }
 
 function PhotoCell({ item, cell, featured = false }) {
+  const [imgRef, ready, onLoad] = useImgReady()
   return (
     <a
       href={INSTAGRAM_URL}
@@ -107,6 +139,7 @@ function PhotoCell({ item, cell, featured = false }) {
       className={`group relative overflow-hidden bg-neutral-900 block ${cell}`}
     >
       <img
+        ref={imgRef}
         src={item.src}
         srcSet={item.srcSet}
         sizes="(min-width: 1152px) 556px, (min-width: 768px) 48vw, 92vw"
@@ -115,7 +148,8 @@ function PhotoCell({ item, cell, featured = false }) {
         decoding="async"
         width={item.width}
         height={item.height}
-        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+        onLoad={onLoad}
+        className={`w-full h-full object-cover transition-[opacity,transform] duration-700 ease-out group-hover:scale-105 ${ready ? 'opacity-100' : 'opacity-0'}`}
       />
       <div className="absolute inset-0 bg-black/10 group-hover:bg-black/28 transition-colors duration-300" />
       <WorkLabel item={item} featured={featured} />

@@ -13,10 +13,10 @@ import salon4 from '../assets/img/salon-4.jpg'
 import salon4Sm from '../assets/img/salon-4-sm.jpg'
 
 const SALON_PHOTOS = [
-  { src: salon1, srcSet: `${salon1Sm} 700w, ${salon1} 1200w`, alt: 'Postazioni del salone Alex & Maty a Pianura, Napoli, con specchi tondi retroilluminati' },
-  { src: salon2, srcSet: `${salon2Sm} 700w, ${salon2} 1200w`, alt: 'Interno del salone Urban CDB Alex & Maty a Pianura, Napoli' },
-  { src: salon3, srcSet: `${salon3Sm} 700w, ${salon3} 1200w`, alt: 'Area lavaggio e postazioni del salone Urban CDB Salon' },
-  { src: salon4, srcSet: `${salon4Sm} 700w, ${salon4} 1200w`, alt: 'Dettaglio degli ambienti del salone Alex & Maty' },
+  { src: salon1, srcSet: `${salon1Sm} 700w, ${salon1} 1200w`, alt: 'Postazioni con specchi tondi retroilluminati del salone Alex & Maty a Pianura, Napoli' },
+  { src: salon2, srcSet: `${salon2Sm} 700w, ${salon2} 1200w`, alt: 'Reception del salone Urban CDB Alex & Maty a Pianura, Napoli' },
+  { src: salon3, srcSet: `${salon3Sm} 700w, ${salon3} 1200w`, alt: 'Cabina estetica del salone Alex & Maty a Pianura, Napoli' },
+  { src: salon4, srcSet: `${salon4Sm} 700w, ${salon4} 1200w`, alt: 'Ingresso e insegna Urban CDB del salone Alex & Maty in via Francesco Arnaldi, Pianura' },
 ]
 
 const badges = ['Dal 2001', 'Parrucchiere', 'Estetica', 'Solarium']
@@ -42,16 +42,19 @@ export default function ChiSiamoContatti() {
   useFadeUp(titleRef)
 
   const [photoIdx, setPhotoIdx] = useState(0)
+  // La foto che sta uscendo tiene lo zoom Ken Burns mentre sfuma: senza, tornerebbe di
+  // colpo a scala 1 durante la dissolvenza e si vedrebbe uno scatto.
+  const [leavingIdx, setLeavingIdx] = useState(-1)
   const touchStartX = useRef(0)
   const lastHoverTime = useRef(0)
 
-  const nextPhoto = useCallback(() => {
-    setPhotoIdx(i => (i + 1) % SALON_PHOTOS.length)
-  }, [])
+  const goTo = useCallback((step) => {
+    setLeavingIdx(photoIdx)
+    setPhotoIdx((photoIdx + step + SALON_PHOTOS.length) % SALON_PHOTOS.length)
+  }, [photoIdx])
 
-  const prevPhoto = useCallback(() => {
-    setPhotoIdx(i => (i - 1 + SALON_PHOTOS.length) % SALON_PHOTOS.length)
-  }, [])
+  const nextPhoto = useCallback(() => goTo(1), [goTo])
+  const prevPhoto = useCallback(() => goTo(-1), [goTo])
 
   const handleMouseEnter = useCallback(() => {
     const now = Date.now()
@@ -172,9 +175,9 @@ export default function ChiSiamoContatti() {
                   loading="lazy"
                   decoding="async"
                   width="1200"
-                  height="900"
+                  height="675"
                   className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
-                    i === photoIdx ? 'opacity-100 ken-burns' : 'opacity-0'
+                    i === photoIdx ? 'opacity-100 ken-burns' : i === leavingIdx ? 'opacity-0 ken-burns' : 'opacity-0'
                   }`}
                 />
               ))}
